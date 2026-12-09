@@ -1,4 +1,5 @@
-import { api, ApiError, readErrorMessage } from '@/lib/api-client'
+import { api } from '@/lib/api-client'
+
 import type {
   Approver,
   ApprovalPreset,
@@ -12,36 +13,27 @@ import type {
   SubmitPayload,
 } from './types'
 
-/** 파일 업로드용 요청 (Content-Type 은 브라우저가 boundary 와 함께 자동 설정) */
+/** 파일 업로드용 요청 (CSRF 보호 적용) */
 async function sendMultipart<T>(
   url: string,
   payload: DocumentPayload,
   files: File[],
 ): Promise<T> {
   const form = new FormData()
+
   form.append(
     'data',
-    new Blob([JSON.stringify(payload)], { type: 'application/json' }),
+    new Blob([JSON.stringify(payload)], {
+      type: 'application/json',
+    }),
   )
+
   files.forEach((f) => form.append('files', f))
 
-  let res: Response
-  try {
-    res = await fetch(url, {
-      method: 'POST',
-      body: form,
-      credentials: 'include',
-    })
-  } catch {
-    throw new ApiError(0, '서버에 연결할 수 없습니다.')
-  }
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, '저장에 실패했습니다.'),
-    )
-  }
-  return (await res.json()) as T
+  return api<T>(url, {
+    method: 'POST',
+    body: form,
+  })
 }
 
 export const documentApi = {
