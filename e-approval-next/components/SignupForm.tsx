@@ -11,7 +11,6 @@ const POSITIONS = [
   { value: "JUNIOR", label: "주임", needsApproval: true },
   { value: "ASSISTANT_MANAGER", label: "대리", needsApproval: true },
   { value: "MANAGER", label: "과장", needsApproval: true },
-  { value: "DEPUTY_GENERAL_MANAGER", label: "차장", needsApproval: true },
   { value: "GENERAL_MANAGER", label: "부장", needsApproval: true },
 ];
 
